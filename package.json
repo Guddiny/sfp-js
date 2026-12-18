@@ -1,5 +1,5 @@
 {
-  "name": "sfp-ts",
+  "name": "sfp-js",
   "version": "0.1.2",
   "description": "TypeScript implementation of the Simple Frame Protocol (SFP) for USB CDC and other byte streams",
   "keywords": [
