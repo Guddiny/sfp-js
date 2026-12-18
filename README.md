@@ -1,5 +1,5 @@
 # sfp-ts
-
+https://github.com/Guddiny/sfp-js
 TypeScript-реализация [Simple Frame Protocol](https://github.com/Guddiny/sfp-rs) для обмена
 бинарными данными через USB CDC, UART и любые другие потоки байтов.
 
