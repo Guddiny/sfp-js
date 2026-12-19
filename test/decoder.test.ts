@@ -36,8 +36,8 @@ describe("Decoder streaming", () => {
     for (let split = 0; split <= stream.length; split += 1) {
       const decoder = new Decoder();
       const events = [
-        ...decoder.push(stream.slice(0, split)),
-        ...decoder.push(stream.slice(split)),
+        ...decoder.feed(stream.slice(0, split)),
+        ...decoder.feed(stream.slice(split)),
       ];
 
       expect(eventSummary(events)).toEqual(expected);
@@ -51,7 +51,7 @@ describe("Decoder streaming", () => {
     const events: DecodeEvent[] = [];
 
     for (const byte of wire) {
-      events.push(...decoder.push(Uint8Array.of(byte)));
+      events.push(...decoder.feed(Uint8Array.of(byte)));
     }
 
     expect(events).toHaveLength(1);
@@ -75,10 +75,10 @@ describe("Decoder streaming", () => {
     const wire = encodeCommand(0x22, [1, 2, 3]);
     const decoder = new Decoder();
 
-    expect(decoder.push(wire.slice(0, -1))).toEqual([]);
+    expect(decoder.feed(wire.slice(0, -1))).toEqual([]);
     expect(decoder.pendingBytes).toBe(wire.length - 1);
 
-    const events = decoder.push(wire.slice(-1));
+    const events = decoder.feed(wire.slice(-1));
     expect(events).toHaveLength(1);
     expect(events[0].ok).toBe(true);
     expect(decoder.pendingBytes).toBe(0);
@@ -88,11 +88,11 @@ describe("Decoder streaming", () => {
     const wire = encodeCommand(0x22, [1, 2, 3]);
     const decoder = new Decoder();
 
-    decoder.push(wire.slice(0, 3));
+    decoder.feed(wire.slice(0, 3));
     expect(decoder.pendingBytes).toBe(3);
     decoder.reset();
     expect(decoder.pendingBytes).toBe(0);
-    expect(decoder.push(wire)).toHaveLength(1);
+    expect(decoder.feed(wire)).toHaveLength(1);
   });
 
   it("reports malformed COBS and then decodes the following frame", () => {
@@ -146,7 +146,7 @@ describe("Decoder streaming", () => {
     const huge = new Uint8Array(100).fill(0x55);
     const good = encodeCommand(1, [2]);
 
-    const first = decoder.push(huge);
+    const first = decoder.feed(huge);
     expect(first).toHaveLength(1);
     expect(first[0].ok).toBe(false);
     expect(first[0].ok === false && first[0].error).toBeInstanceOf(FrameTooLargeError);
@@ -154,8 +154,8 @@ describe("Decoder streaming", () => {
     expect(decoder.isDiscardingFrame).toBe(true);
 
     // Extra non-zero bytes before the delimiter must not generate more errors.
-    expect(decoder.push(new Uint8Array(20).fill(0x66))).toEqual([]);
-    const second = decoder.push(concatBytes(Uint8Array.of(0), good));
+    expect(decoder.feed(new Uint8Array(20).fill(0x66))).toEqual([]);
+    const second = decoder.feed(concatBytes(Uint8Array.of(0), good));
     expect(second).toEqual(decode(good));
     expect(decoder.isDiscardingFrame).toBe(false);
   });
@@ -190,12 +190,12 @@ describe("Decoder streaming", () => {
 
   it("reset also cancels discarding an oversized frame", () => {
     const decoder = new Decoder({ maxFrameSize: 8 });
-    decoder.push(new Uint8Array(100).fill(0x55));
+    decoder.feed(new Uint8Array(100).fill(0x55));
     expect(decoder.isDiscardingFrame).toBe(true);
     decoder.reset();
     expect(decoder.isDiscardingFrame).toBe(false);
 
-    const events = decoder.push(encodeCommand(1));
+    const events = decoder.feed(encodeCommand(1));
     expect(events).toEqual(decode(encodeCommand(1)));
   });
 
@@ -207,7 +207,7 @@ describe("Decoder streaming", () => {
   it("decodes frames with CRC validation disabled", () => {
     const invalid = fromHex("051122ddff00");
     const decoder = new Decoder({ validateCrc: false });
-    const events = decoder.push(invalid);
+    const events = decoder.feed(invalid);
 
     expect(events).toHaveLength(1);
     expect(events[0].ok).toBe(true);

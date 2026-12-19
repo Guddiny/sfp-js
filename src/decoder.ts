@@ -84,7 +84,7 @@ export class Decoder {
    *
    * Frames shorter than three decoded bytes are ignored without an event.
    */
-  push(chunk: Bytes): DecodeEvent[] {
+  feed(chunk: Bytes): DecodeEvent[] {
     const bytes = toUint8Array(chunk, "chunk");
     const events: DecodeEvent[] = [];
 
@@ -179,5 +179,5 @@ export class Decoder {
  * the buffer is not returned; use `Decoder` when data arrives in chunks.
  */
 export function decode(data: Bytes, options?: DecoderOptions): DecodeEvent[] {
-  return new Decoder(options).push(data);
+  return new Decoder(options).feed(data);
 }
