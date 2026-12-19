@@ -31,16 +31,16 @@ wire = COBS(body | CRC_H | CRC_L) | 0x00
 
 ## Installing from Git
 
-Replace `USER/sfp-js` with the path to your repository:
+Replace `Guddiny/sfp-js` with the path to your repository:
 
 ```bash
-npm install github:USER/sfp-js
+npm install github:Guddiny/sfp-js
 ```
 
 Or pin a version to a tag or commit:
 
 ```bash
-npm install git+https://github.com/USER/sfp-js.git#v0.1.2
+npm install git+https://github.com/Guddiny/sfp-js.git#v0.1.2
 ```
 
 In `package.json`:
@@ -48,7 +48,7 @@ In `package.json`:
 ```json
 {
   "dependencies": {
-    "sfp-js": "github:USER/sfp-js#v0.1.2"
+    "sfp-js": "github:Guddiny/sfp-js#v0.1.2"
   }
 }
 ```
